@@ -236,6 +236,10 @@
     <string name="settings.library.use_grid.title">Use grid layout</string>
     <!-- Label for one of the three configurable notification button slots, %1$d is 1, 2 or 3. -->
     <string name="settings.media_notification.button_label">Button %1$d</string>
+    <!-- Caption next to the third button in the notification button preview, which only appears in the expanded notification. -->
+    <string name="settings.media_notification.preview_expanded_hint">Also shown in the expanded notification</string>
+    <!-- Header above the notification button preview. -->
+    <string name="settings.media_notification.preview_title">Preview</string>
     <!-- Settings row summary explaining the notification button customization screen. -->
     <string name="settings.media_notification.summary">Choose which actions appear in the playback notification</string>
     <!-- Settings row and screen title for customizing the playback notification buttons. -->

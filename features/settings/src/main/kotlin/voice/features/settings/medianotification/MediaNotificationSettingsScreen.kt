@@ -1,11 +1,14 @@
 package voice.features.settings.medianotification
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
@@ -13,6 +16,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -22,7 +26,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -33,9 +39,11 @@ import dev.zacsweers.metro.IntoSet
 import dev.zacsweers.metro.Provides
 import voice.core.common.rootGraphAs
 import voice.core.data.notification.NotificationAction
+import voice.core.ui.PlayButton
 import voice.core.ui.icons.VoiceIcons
 import voice.navigation.Destination
 import voice.navigation.NavEntryProvider
+import voice.core.playback.R as PlaybackR
 import voice.core.strings.R as StringsR
 
 @Composable
@@ -65,6 +73,9 @@ private fun MediaNotificationSettings(
   ) { contentPadding ->
     LazyColumn(contentPadding = contentPadding) {
       item {
+        NotificationPreview(viewState, viewModel::editSlot)
+      }
+      item {
         NotificationActionRow(1, viewState.slot1) { viewModel.editSlot(1) }
       }
       item {
@@ -89,6 +100,93 @@ private fun MediaNotificationSettings(
       onActionSelect = { action -> viewModel.selectAction(editingSlot, action) },
       onDismiss = viewModel::dismissDialog,
     )
+  }
+}
+
+@Composable
+private fun NotificationPreview(
+  viewState: MediaNotificationSettingsViewState,
+  onEditSlot: (Int) -> Unit,
+) {
+  Column(modifier = Modifier.padding(16.dp)) {
+    Text(
+      text = stringResource(StringsR.string.settings_media_notification_preview_title),
+      style = MaterialTheme.typography.labelLarge,
+    )
+    Spacer(Modifier.height(12.dp))
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.Center,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      PreviewActionButton(viewState.slot1) { onEditSlot(1) }
+      Spacer(Modifier.width(24.dp))
+      PlayButton(
+        playing = true,
+        fabSize = 40.dp,
+        iconSize = 18.dp,
+        onPlayClick = {},
+      )
+      Spacer(Modifier.width(24.dp))
+      PreviewActionButton(viewState.slot2) { onEditSlot(2) }
+    }
+    Spacer(Modifier.height(8.dp))
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .clickable { onEditSlot(3) }
+        .padding(vertical = 8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      NotificationActionIcon(viewState.slot3, Modifier.size(24.dp))
+      Spacer(Modifier.width(12.dp))
+      Text(
+        text = stringResource(StringsR.string.settings_media_notification_preview_expanded_hint),
+        style = MaterialTheme.typography.bodySmall,
+      )
+    }
+  }
+}
+
+@Composable
+private fun PreviewActionButton(
+  action: NotificationAction,
+  onClick: () -> Unit,
+) {
+  IconButton(onClick = onClick) {
+    NotificationActionIcon(action, Modifier.size(24.dp))
+  }
+}
+
+@Composable
+private fun NotificationActionIcon(
+  action: NotificationAction,
+  modifier: Modifier = Modifier,
+) {
+  val contentDescription = action.label()
+  when (action) {
+    NotificationAction.REWIND ->
+      Icon(imageVector = VoiceIcons.Undo, contentDescription = contentDescription, modifier = modifier)
+    NotificationAction.FAST_FORWARD ->
+      Icon(
+        imageVector = VoiceIcons.Undo,
+        contentDescription = contentDescription,
+        modifier = modifier.scale(scaleX = -1f, scaleY = 1f),
+      )
+    NotificationAction.NEXT_CHAPTER ->
+      Icon(imageVector = VoiceIcons.ChevronRight, contentDescription = contentDescription, modifier = modifier)
+    NotificationAction.PREVIOUS_CHAPTER ->
+      Icon(imageVector = VoiceIcons.ChevronLeft, contentDescription = contentDescription, modifier = modifier)
+    NotificationAction.SLEEP_TIMER ->
+      Icon(imageVector = VoiceIcons.Bedtime, contentDescription = contentDescription, modifier = modifier)
+    NotificationAction.SKIP_SILENCE ->
+      Icon(
+        painter = painterResource(PlaybackR.drawable.ic_skip_silence),
+        contentDescription = contentDescription,
+        modifier = modifier,
+      )
+    NotificationAction.BOOKMARK ->
+      Icon(imageVector = VoiceIcons.CollectionsBookmark, contentDescription = contentDescription, modifier = modifier)
   }
 }
 
